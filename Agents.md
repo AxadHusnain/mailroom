@@ -30,7 +30,7 @@ Layout is deliberately flat — one `main.py` plus more `.py` files only when a
 lesson needs them. No packages, no `src/` folder (imports/modules are not
 taught yet).
 
-## Progress: concepts covered (up to lesson 13.7)
+## Progress: concepts covered (up to lesson 13.8)
 
 Only use these. Code an agent writes must stay inside this list.
 
@@ -57,10 +57,18 @@ Only use these. Code an agent writes must stay inside this list.
   `key=` (including `lambda`) and `reverse=True`, `.sort()` changes in place;
   `dict[str, str]`, `d["key"]`, `KeyError`, `.get(key, default)`,
   `IndexError`; a dictionary as a record (`inv["status"]`).
+- **13.8 Reading files** — `from pathlib import Path` (the one standard-library
+  import we use so far); `Path("data/x.csv").read_text()` gives the whole file
+  as one `str`; `.splitlines()` turns text into a list of lines;
+  `.split(",")` cuts a CSV line into columns; skipping the header row;
+  `...` as a placeholder body for a function not written yet;
+  `type(x) == str` to check a value's type; tests-first: write the asserts,
+  see them fail (red), implement, see them pass (green). Practice file:
+  `check.py` (reads `data/subscribers.csv`).
 
 ### Not covered yet — do NOT use without teaching first
 
-Reading files (13.8), dates/`datetime` (13.9), reading errors/tracebacks in
+Dates/`datetime` (13.9), reading errors/tracebacks in
 depth and `try`/`except` (13.10), pytest / TDG loop (13.11), and anything
 beyond the chapter: classes, `import` of our own modules, packages,
 dataclasses, f-strings, `with`, exceptions we raise ourselves, decorators,

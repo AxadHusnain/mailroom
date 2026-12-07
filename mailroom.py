@@ -6,45 +6,25 @@
 #   sys.argv[1] is the command     -> "subscribers"
 
 import sys
-from pathlib import Path
 
-SUBSCRIBERS_FILE: str = "data/subscribers.csv"
+# Borrow the functions from our own file checks.py (no ".py" in the name).
+# checks.py keeps its tests behind the front door, so they do not run here.
+from checks import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
+
 GROUPS: list[str] = ["daily-drinkers", "gift-buyers", "tea-curious"]
 
 
-# ---------- functions ----------
-# (Copied from checks.py for now. Sharing code between our own files
-#  needs `import` of our own modules, which we have not learned yet.)
-
-
-def count_emails(text: str) -> int:
-    """Count how many subscriber emails are in the file text (header not counted)."""
-    count: int = 0
-    for line in text.splitlines():
-        email: str = line.split(",")[2]
-        if email != "email" and email != "":
-            count += 1
-    return count
-
-
-def count_group(text: str, group: str) -> int:
-    """Count how many subscriber rows belong to `group`, e.g. "daily-drinkers"."""
-    count: int = 0
-    for line in text.splitlines():
-        row_group: str = line.split(",")[3]
-        if row_group == group:
-            count += 1
-    return count
-
-
 # ---------- the command ----------
+# The front door: the command runs only when this file is run directly
+# (uv run mailroom.py subscribers), not when another file imports it.
 
-# Check the length first: if no command was typed, sys.argv[1] would
-# raise IndexError. `and` stops early, so [1] is only read when it exists.
-if len(sys.argv) >= 2 and sys.argv[1] == "subscribers":
-    text: str = Path(SUBSCRIBERS_FILE).read_text()
-    print("Total: " + str(count_emails(text)))
-    for group in GROUPS:
-        print(group + ": " + str(count_group(text, group)))
-else:
-    print("Usage: uv run mailroom.py subscribers")
+if __name__ == "__main__":
+    # Check the length first: if no command was typed, sys.argv[1] would
+    # raise IndexError. `and` stops early, so [1] is only read when it exists.
+    if len(sys.argv) >= 2 and sys.argv[1] == "subscribers":
+        text: str = read_subscribers(SUBSCRIBERS_FILE)
+        print("Total: " + str(count_emails(text)))
+        for group in GROUPS:
+            print(group + ": " + str(count_group(text, group)))
+    else:
+        print("Usage: uv run mailroom.py subscribers")

@@ -40,18 +40,21 @@ def count_group(text: str, group: str) -> int:
 
 
 # ---------- tests ----------
- 
-text: str = read_subscribers(SUBSCRIBERS_FILE)
+# The front door: these tests run only when this file is run directly
+# (uv run python checks.py), not when another file imports it.
 
-# Behavior 1: reading the file gives back a string
-assert type(text) == str, "read_subscribers should return a str"
+if __name__ == "__main__":
+    text: str = read_subscribers(SUBSCRIBERS_FILE)
 
-# Behavior 2: there are 24 emails in total
-total_emails: int = count_emails(text)
-assert total_emails == 24, "expected 24 emails, got " + str(total_emails)
+    # Behavior 1: reading the file gives back a string
+    assert type(text) == str, "read_subscribers should return a str"
 
-# Behavior 3: the daily-drinkers group has 8 rows
-daily_drinkers: int = count_group(text, "daily-drinkers")
-assert daily_drinkers == 8, "expected 8 daily-drinkers, got " + str(daily_drinkers)
+    # Behavior 2: there are 24 emails in total
+    total_emails: int = count_emails(text)
+    assert total_emails == 24, "expected 24 emails, got " + str(total_emails)
 
-print("All checks passed!")
+    # Behavior 3: the daily-drinkers group has 8 rows
+    daily_drinkers: int = count_group(text, "daily-drinkers")
+    assert daily_drinkers == 8, "expected 8 daily-drinkers, got " + str(daily_drinkers)
+
+    print("All checks passed!")

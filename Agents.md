@@ -27,8 +27,8 @@ know about **mailroom**. Keep it up to date as the learner progresses.
 | Version control | Git + GitHub |
 
 Layout is deliberately flat — one `main.py` plus more `.py` files only when a
-lesson needs them. No packages, no `src/` folder (imports/modules are not
-taught yet).
+lesson needs them. No packages, no `src/` folder (packages are not taught
+yet; flat files importing each other by name is fine).
 
 ## Progress: concepts covered (up to lesson 13.8)
 
@@ -71,12 +71,25 @@ Only use these. Code an agent writes must stay inside this list.
   `len(sys.argv) >= 2 and ...` before reading `[1]` (`and` stops early, so no
   `IndexError`). Used in `mailroom.py`: `uv run mailroom.py subscribers`
   prints the total and each group's count.
+- **Extra (taught between lessons): the front door** — every file has a
+  hidden `__name__`: it is `"__main__"` when the file is run directly, and the
+  file's own name (e.g. `"front_door"`) when another file imports it. Code
+  under `if __name__ == "__main__":` runs only through the front door; code
+  outside it runs either way. `checks.py` (tests) and `mailroom.py` (command)
+  keep their top-level code behind the front door.
+- **Extra (taught between lessons): importing our own files** — a `.py` file
+  in the same folder can be imported by its name without `.py`:
+  `import tools` → `tools.double(3)`, or `from tools import double` →
+  `double(3)`. The import runs the whole file once, top to bottom, at the
+  `import` line (front-door code is skipped); a second import of the same file
+  does not run it again. `mailroom.py` does
+  `from checks import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers`.
 
 ### Not covered yet — do NOT use without teaching first
 
 Dates/`datetime` (13.9), reading errors/tracebacks in
 depth and `try`/`except` (13.10), pytest / TDG loop (13.11), and anything
-beyond the chapter: classes, `import` of our own modules, packages,
+beyond the chapter: classes, packages,
 dataclasses, f-strings, `with`, exceptions we raise ourselves, decorators,
 generators, async, third-party libraries.
 

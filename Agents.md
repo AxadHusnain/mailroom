@@ -57,14 +57,20 @@ Only use these. Code an agent writes must stay inside this list.
   `key=` (including `lambda`) and `reverse=True`, `.sort()` changes in place;
   `dict[str, str]`, `d["key"]`, `KeyError`, `.get(key, default)`,
   `IndexError`; a dictionary as a record (`inv["status"]`).
-- **13.8 Reading files** — `from pathlib import Path` (the one standard-library
-  import we use so far); `Path("data/x.csv").read_text()` gives the whole file
+- **13.8 Reading files** — `from pathlib import Path`; `Path("data/x.csv").read_text()` gives the whole file
   as one `str`; `.splitlines()` turns text into a list of lines;
   `.split(",")` cuts a CSV line into columns; skipping the header row;
   `...` as a placeholder body for a function not written yet;
   `type(x) == str` to check a value's type; tests-first: write the asserts,
   see them fail (red), implement, see them pass (green). Practice file:
-  `check.py` (reads `data/subscribers.csv`).
+  `checks.py` (reads `data/subscribers.csv`).
+- **Extra (taught between lessons): command-line arguments** — `import sys`
+  (whole-module import, used as `sys.something`); `sys.argv` is a
+  `list[str]` of the command's words, where `sys.argv[0]` is the file name and
+  `sys.argv[1]` is the first word typed after it; check
+  `len(sys.argv) >= 2 and ...` before reading `[1]` (`and` stops early, so no
+  `IndexError`). Used in `mailroom.py`: `uv run mailroom.py subscribers`
+  prints the total and each group's count.
 
 ### Not covered yet — do NOT use without teaching first
 
@@ -113,6 +119,8 @@ said it.
 
 ```
 uv run python main.py      # run
+uv run python checks.py    # subscriber tests (asserts)
+uv run mailroom.py subscribers   # print total + each group
 uv run pyright             # type check (strict)
 git status / git diff      # see changes
 ```

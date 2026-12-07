@@ -1,5 +1,5 @@
-# check.py: read the subscribers file and check what is inside.
-# Tests are at the bottom. Run it with:  uv run python check.py
+# checks.py: read the subscribers file and check what is inside.
+# Tests are at the bottom. Run it with:  uv run python checks.py
 #
 # Each row of the file looks like this (columns counted from 0):
 #   first_name,last_name,email,group,joined_on,consent

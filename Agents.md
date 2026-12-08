@@ -30,7 +30,7 @@ Layout is deliberately flat — one `main.py` plus more `.py` files only when a
 lesson needs them. No packages, no `src/` folder (packages are not taught
 yet; flat files importing each other by name is fine).
 
-## Progress: concepts covered (up to lesson 13.8)
+## Progress: concepts covered (up to lesson 13.9)
 
 Only use these. Code an agent writes must stay inside this list.
 
@@ -84,10 +84,22 @@ Only use these. Code an agent writes must stay inside this list.
   `import` line (front-door code is skipped); a second import of the same file
   does not run it again. `mailroom.py` does
   `from checks import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers`.
+- **13.9 Dates** — `from datetime import date, timedelta`;
+  `date.fromisoformat("2026-11-20")` turns ISO text into a `date` (bad text
+  raises `ValueError`); `.isoformat()` turns it back into text;
+  `date(year, month, day)` (month 13 raises `ValueError`); `.year`, `.month`;
+  `timedelta(days=n)` added to / subtracted from a date (month lengths are
+  handled for you); comparing dates with `<`, `<=`, `>=`, `==`;
+  `.weekday()` (Monday is `0`, Sunday is `6`); stepping forward with a
+  `while` loop until a weekday matches; `date.today()` reads the clock, so it
+  is **not pure** — only the command line may call it. In `checks.py`:
+  `count_joined_since(text, run_date, days)` and `next_send(run_date)`
+  (first Monday of the next month). In `mailroom.py`: `option_value(args, name)`
+  and `read_run_date(args)`.
 
 ### Not covered yet — do NOT use without teaching first
 
-Dates/`datetime` (13.9), reading errors/tracebacks in
+Reading errors/tracebacks in
 depth and `try`/`except` (13.10), pytest / TDG loop (13.11), and anything
 beyond the chapter: classes, packages,
 dataclasses, f-strings, `with`, exceptions we raise ourselves, decorators,
@@ -125,6 +137,11 @@ said it.
   must pass `uv run pyright` (strict) with 0 errors.
 - Check function results with `assert` and a message.
 - Money in whole cents (`int`), never `float`.
+- **Never read today's date inside the logic. Pass the run date in.**
+  Functions take a `run_date: date` parameter; only the command line
+  (`mailroom.py`, `read_run_date`) may call `date.today()`, and only as the
+  fallback when `--run-date` is not given. This keeps the logic pure and the
+  checks the same every day.
 - Small commits with clear messages; push to GitHub when a step works.
 - After each lesson, update **Progress** above.
 
@@ -134,6 +151,8 @@ said it.
 uv run python main.py      # run
 uv run python checks.py    # subscriber tests (asserts)
 uv run mailroom.py subscribers   # print total + each group
+uv run mailroom.py subscribers --since-days 30 [--run-date 2026-11-20]
+uv run mailroom.py next-send [--run-date 2026-11-20]   # first Monday of next month
 uv run pyright             # type check (strict)
 git status / git diff      # see changes
 ```

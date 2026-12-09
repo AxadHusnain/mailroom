@@ -7,21 +7,23 @@
 #   1  Preview: Your monthly tea box, ...
 #   2+ the body: greeting, text, one link, sign-off, footer
 
+from dataclasses import dataclass
 from pathlib import Path
 
 
+@dataclass
 class Issue:
     """One newsletter issue, split into its parts.
 
     subject and preview hold only their text ("Subject:" cut off).
     They are None when the line is missing, and "" when it is empty.
+    @dataclass writes __init__ (and a readable print) from these fields.
     """
 
-    def __init__(self, subject: str | None, preview: str | None, body: str, links: list[str]) -> None:
-        self.subject: str | None = subject
-        self.preview: str | None = preview
-        self.body: str = body
-        self.links: list[str] = links
+    subject: str | None
+    preview: str | None
+    body: str
+    links: list[str]
 
     def personalize(self, first_name: str) -> Issue:
         """Give back a NEW Issue with first_name where {{first_name}} was.

@@ -7,7 +7,15 @@ Predict → Run → Investigate → Modify → Make.
 ## Run
 
 ```
-uv run python main.py
+uv run mailroom subscribers
+uv run mailroom next-send --run-date 2026-11-20
+uv run mailroom check issues/issue-01.md
+```
+
+## Test
+
+```
+uv run pytest
 ```
 
 ## Check types (strict)

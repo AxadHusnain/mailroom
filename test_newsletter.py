@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from newsletter import check_issue, check_subject
+from mailroom.checks import check_issue, check_subject
 
 
 def test_check_subject_accepts_a_short_subject() -> None:

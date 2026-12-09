@@ -20,15 +20,28 @@ know about **mailroom**. Keep it up to date as the learner progresses.
 | Language | **Python** (the course shows TypeScript too; this project uses Python only) |
 | Python version | **3.15** (latest stable, managed by `uv`, pinned in `.python-version`) |
 | Package/project manager | **uv** |
-| Runner | `uv run python main.py` |
+| Runner | `uv run mailroom <command>` (calls `main()` in `src/mailroom/commands.py`) |
 | Type checker | **Pyright, strict mode** — `uv run pyright` (config in `pyproject.toml`) |
 | Tests | **pytest** — `uv run pytest` (dev dependency); one `test_...` function per behavior, plain `assert` with a message |
 | Linter | None yet (ruff comes in Lab 13) |
 | Version control | Git + GitHub |
 
-Layout is deliberately flat — one `main.py` plus more `.py` files only when a
-lesson needs them. No packages, no `src/` folder (packages are not taught
-yet; flat files importing each other by name is fine).
+Layout: one package, `src/mailroom/`, with **one module per job**:
+
+| Module | Its job |
+|---|---|
+| `subscribers.py` | the subscribers file and its dates (`count_joined_since`, `next_send`) |
+| `issue.py` | reading a newsletter issue file (`read_issue`) |
+| `checks.py` | checking an issue against `docs/email-rules.md` |
+| `commands.py` | the command line (`uv run mailroom ...`) |
+
+The tests (`test_*.py`), `data/`, `issues/` and `docs/` stay at the top
+level. Modules import each other as `from mailroom.<module> import ...`.
+
+- **One module per job.** New code goes in the module whose job it is; a new
+  job gets a new module (and a line in the table above).
+- **Only the commands module prints.** `subscribers.py`, `issue.py` and
+  `checks.py` return values; `commands.py` turns them into output.
 
 ## Progress: concepts covered (up to lesson 13.9)
 
@@ -122,12 +135,20 @@ Only use these. Code an agent writes must stay inside this list.
   `newsletter.py`: `check_footer` checks that the footer is the last two
   lines (`"footer is not last"` otherwise).
 
+- **Extra (taught between lessons): a package** — a folder of `.py` files
+  with an `__init__.py` in it is a *package*; each file in it is a *module*.
+  Ours is `src/mailroom/`, so its modules are imported with the package name
+  in front: `from mailroom.checks import check_issue`. `pyproject.toml` has
+  `[project.scripts] mailroom = "mailroom.commands:main"`, so
+  `uv run mailroom subscribers` calls `main()` in `commands.py` (the old
+  front-door code now lives in `main()`). `main.py` was deleted.
+
 ### Not covered yet — do NOT use without teaching first
 
 Reading errors/tracebacks in
 depth and `try`/`except` (13.10), the TDG loop and pytest features beyond plain
 `test_` functions with `assert` (13.11), and anything
-beyond the chapter: classes, packages,
+beyond the chapter: classes,
 dataclasses, f-strings, `with`, exceptions we raise ourselves, decorators,
 generators, async, third-party libraries.
 
@@ -168,7 +189,7 @@ said it.
 - Money in whole cents (`int`), never `float`.
 - **Never read today's date inside the logic. Pass the run date in.**
   Functions take a `run_date: date` parameter; only the command line
-  (`mailroom.py`, `read_run_date`) may call `date.today()`, and only as the
+  (`commands.py`, `read_run_date`) may call `date.today()`, and only as the
   fallback when `--run-date` is not given. This keeps the logic pure and the
   checks the same every day.
 - **When something breaks, show the full error first.** Paste the complete
@@ -181,11 +202,11 @@ said it.
 ## Commands
 
 ```
-uv run python main.py      # run
 uv run pytest             # run all tests (add -v to see each test's name)
-uv run mailroom.py subscribers   # print total + each group
-uv run mailroom.py subscribers --since-days 30 [--run-date 2026-11-20]
-uv run mailroom.py next-send [--run-date 2026-11-20]   # first Monday of next month
+uv run mailroom subscribers   # print total + each group
+uv run mailroom subscribers --since-days 30 [--run-date 2026-11-20]
+uv run mailroom next-send [--run-date 2026-11-20]   # first Monday of next month
+uv run mailroom check issues/issue-01.md   # OK, or one problem per line
 uv run pyright             # type check (strict)
 git status / git diff      # see changes
 ```

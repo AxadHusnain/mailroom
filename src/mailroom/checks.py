@@ -1,4 +1,4 @@
-# newsletter.py: check a newsletter issue against docs/email-rules.md.
+# checks.py: check a newsletter issue against docs/email-rules.md.
 # The tests for these functions are in test_newsletter.py (uv run pytest).
 
 

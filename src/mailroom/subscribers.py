@@ -1,4 +1,5 @@
-# subscribers.py: read the subscribers file and answer questions about it.
+# subscribers.py: read the subscribers file and answer questions about it,
+# including its dates (who joined lately, the next send day).
 # The tests for these functions are in test_subscribers.py (uv run pytest).
 #
 # Each row of the file looks like this (columns counted from 0):

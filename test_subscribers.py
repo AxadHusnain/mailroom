@@ -8,8 +8,8 @@
 
 from datetime import date
 
-from subscribers import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
-from subscribers import count_joined_since, next_send
+from mailroom.subscribers import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
+from mailroom.subscribers import count_joined_since, next_send
 
 
 def test_read_subscribers_returns_text() -> None:

@@ -1,57 +1,54 @@
 # checks.py: check a newsletter issue against docs/email-rules.md.
+# Every check takes an Issue (see issue.py), never the raw text.
 # The tests for these functions are in test_newsletter.py (uv run pytest).
 
+from mailroom.issue import Issue
 
-def check_subject(issue_text: str) -> list[str]:
+
+def check_subject(issue: Issue) -> list[str]:
     """Check the Subject line. Give back a list of problems (empty when fine)."""
-    lines: list[str] = issue_text.splitlines()
-    # The rules say an issue must START with the Subject line.
-    if len(lines) == 0 or not lines[0].startswith("Subject:"):
+    # None means the issue does not START with a Subject line.
+    if issue.subject is None:
         return ["subject is missing"]
-    # Cut off "Subject:" and the spaces around the text that is left.
-    subject: str = lines[0].removeprefix("Subject:").strip()
-    if subject == "":
+    # issue_from_text already cut off "Subject:" and the spaces around it.
+    if issue.subject == "":
         return ["subject is empty"]
-    if len(subject) > 50:
+    if len(issue.subject) > 50:
         return ["subject is too long"]
     return []
 
 
-def check_preview(issue_text: str) -> list[str]:
+def check_preview(issue: Issue) -> list[str]:
     """Check the Preview line (line 2). Same steps as check_subject."""
-    lines: list[str] = issue_text.splitlines()
-    # Check the length first, so lines[1] never raises IndexError.
-    if len(lines) < 2 or not lines[1].startswith("Preview:"):
+    if issue.preview is None:
         return ["preview is missing"]
-    preview: str = lines[1].removeprefix("Preview:").strip()
-    if preview == "":
+    if issue.preview == "":
         return ["preview is empty"]
-    if len(preview) > 90:
+    if len(issue.preview) > 90:
         return ["preview is too long"]
     return []
 
 
-def check_greeting(issue_text: str) -> list[str]:
-    """The reader must be greeted with {{first_name}}."""
+def check_greeting(issue: Issue) -> list[str]:
+    """The reader must be greeted with {{first_name}} in the body."""
     # `in` is True when the small text is found anywhere in the big text.
-    if "{{first_name}}" in issue_text:
+    if "{{first_name}}" in issue.body:
         return []
     return ["greeting is missing"]
 
 
-def check_link(issue_text: str) -> list[str]:
-    """Exactly one link. "](http" also finds links that start https."""
-    links: int = issue_text.count("](http")
-    if links == 0:
+def check_link(issue: Issue) -> list[str]:
+    """Exactly one link (issue_from_text found them all, http and https)."""
+    if len(issue.links) == 0:
         return ["link is missing"]
-    if links > 1:
+    if len(issue.links) > 1:
         return ["too many links"]
     return []
 
 
-def check_footer(issue_text: str) -> list[str]:
+def check_footer(issue: Issue) -> list[str]:
     """Both footer lines must be there, as the last two lines of the issue."""
-    lines: list[str] = issue_text.splitlines()
+    lines: list[str] = issue.body.splitlines()
     has_because: bool = False
     has_unsubscribe: bool = False
     for line in lines:
@@ -73,15 +70,15 @@ def check_footer(issue_text: str) -> list[str]:
     return ["footer is not last"]
 
 
-def check_issue(issue_text: str) -> list[str]:
+def check_issue(issue: Issue) -> list[str]:
     """Check every rule, in the order of docs/email-rules.md.
 
     Each check gives back a list; + joins them into one list of all problems.
     """
     return (
-        check_subject(issue_text)
-        + check_preview(issue_text)
-        + check_greeting(issue_text)
-        + check_link(issue_text)
-        + check_footer(issue_text)
+        check_subject(issue)
+        + check_preview(issue)
+        + check_greeting(issue)
+        + check_link(issue)
+        + check_footer(issue)
     )

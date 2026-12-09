@@ -1,4 +1,5 @@
-# test_newsletter.py: tests for newsletter.py.
+# test_newsletter.py: tests for checks.py.
+# Each test turns its text into an Issue with issue_from_text first.
 # Run them with:  uv run pytest
 #
 # The learner decides every case and its expected answer.
@@ -7,25 +8,26 @@
 from pathlib import Path
 
 from mailroom.checks import check_issue, check_subject
+from mailroom.issue import issue_from_text
 
 
 def test_check_subject_accepts_a_short_subject() -> None:
     text: str = "Subject: The Steep Club opens Monday\nPreview: Your monthly tea box."
-    problems: list[str] = check_subject(text)
+    problems: list[str] = check_subject(issue_from_text(text))
     assert problems == [], "expected no problems, got " + str(problems)
 
 
 def test_check_subject_accepts_exactly_50_characters() -> None:
     # "Your Steep Club box ships on Monday with new teas." is 50 characters.
     text: str = "Subject: Your Steep Club box ships on Monday with new teas.\nPreview: Hi."
-    problems: list[str] = check_subject(text)
+    problems: list[str] = check_subject(issue_from_text(text))
     assert problems == [], "expected no problems, got " + str(problems)
 
 
 def test_check_subject_rejects_51_characters() -> None:
     # "Your Steep Club box ships on Monday with fresh teas" is 51 characters.
     text: str = "Subject: Your Steep Club box ships on Monday with fresh teas\nPreview: Hi."
-    problems: list[str] = check_subject(text)
+    problems: list[str] = check_subject(issue_from_text(text))
     assert problems == ["subject is too long"], "expected too long, got " + str(problems)
 
 
@@ -35,25 +37,25 @@ def test_check_subject_counts_an_emoji_by_its_pieces() -> None:
     # so it is too long.
     # "Your Steep Club box ships on Monday with new tea" is 48 characters.
     text: str = "Subject: 👍🏽 Your Steep Club box ships on Monday with new tea\nPreview: Hi."
-    problems: list[str] = check_subject(text)
+    problems: list[str] = check_subject(issue_from_text(text))
     assert problems == ["subject is too long"], "expected too long, got " + str(problems)
 
 
 def test_check_subject_rejects_an_empty_subject() -> None:
     text: str = "Subject:\nPreview: Hi."
-    problems: list[str] = check_subject(text)
+    problems: list[str] = check_subject(issue_from_text(text))
     assert problems == ["subject is empty"], "expected empty, got " + str(problems)
 
 
 def test_check_subject_rejects_a_subject_of_only_spaces() -> None:
     text: str = "Subject:      \nPreview: Hi."
-    problems: list[str] = check_subject(text)
+    problems: list[str] = check_subject(issue_from_text(text))
     assert problems == ["subject is empty"], "expected empty, got " + str(problems)
 
 
 def test_check_subject_rejects_a_missing_subject_line() -> None:
     text: str = "Preview: Your monthly tea box.\n\nHi {{first_name}},"
-    problems: list[str] = check_subject(text)
+    problems: list[str] = check_subject(issue_from_text(text))
     assert problems == ["subject is missing"], "expected missing, got " + str(problems)
 
 
@@ -64,7 +66,7 @@ def test_check_subject_rejects_a_missing_subject_line() -> None:
 
 def test_check_issue_accepts_issue_01() -> None:
     text: str = Path("issues/issue-01.md").read_text()
-    problems: list[str] = check_issue(text)
+    problems: list[str] = check_issue(issue_from_text(text))
     assert problems == [], "expected no problems, got " + str(problems)
 
 
@@ -79,7 +81,7 @@ def test_check_issue_rejects_a_91_character_preview() -> None:
         + "You're getting this because you joined the waitlist.\n"
         + "Unsubscribe: {{unsubscribe_url}}"
     )
-    problems: list[str] = check_issue(text)
+    problems: list[str] = check_issue(issue_from_text(text))
     assert problems == ["preview is too long"], "expected preview too long, got " + str(problems)
 
 
@@ -93,7 +95,7 @@ def test_check_issue_rejects_a_missing_first_name() -> None:
         + "You're getting this because you joined the waitlist.\n"
         + "Unsubscribe: {{unsubscribe_url}}"
     )
-    problems: list[str] = check_issue(text)
+    problems: list[str] = check_issue(issue_from_text(text))
     assert problems == ["greeting is missing"], "expected greeting missing, got " + str(problems)
 
 
@@ -109,7 +111,7 @@ def test_check_issue_rejects_two_links() -> None:
         + "You're getting this because you joined the waitlist.\n"
         + "Unsubscribe: {{unsubscribe_url}}"
     )
-    problems: list[str] = check_issue(text)
+    problems: list[str] = check_issue(issue_from_text(text))
     assert problems == ["too many links"], "expected too many links, got " + str(problems)
 
 
@@ -121,7 +123,7 @@ def test_check_issue_rejects_no_footer_and_no_greeting() -> None:
         + "[Join The Steep Club](https://kettlebird.example/steep-club)\n"
         + "Steep well,"
     )
-    problems: list[str] = check_issue(text)
+    problems: list[str] = check_issue(issue_from_text(text))
     assert problems == ["greeting is missing", "footer is missing"], (
         "expected greeting and footer missing, got " + str(problems)
     )
@@ -138,7 +140,7 @@ def test_check_issue_rejects_a_footer_that_is_not_last() -> None:
         + "[Join The Steep Club](https://kettlebird.example/steep-club)\n"
         + "Steep well,"
     )
-    problems: list[str] = check_issue(text)
+    problems: list[str] = check_issue(issue_from_text(text))
     assert problems == ["footer is not last"], (
         "expected footer not last, got " + str(problems)
     )

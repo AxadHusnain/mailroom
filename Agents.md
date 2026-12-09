@@ -143,14 +143,29 @@ Only use these. Code an agent writes must stay inside this list.
   `uv run mailroom subscribers` calls `main()` in `commands.py` (the old
   front-door code now lives in `main()`). `main.py` was deleted.
 
+- **Extra (taught between lessons): classes and dataclasses** — `class Box:`
+  makes a new type. `__init__(self, ...) -> None` runs when you call
+  `Box(...)` and stores values on the object (`self.tea = tea`); `self` is
+  "this particular object". A `def` inside a class is a *method*, called with
+  a dot: `mine.label()`. `from dataclasses import dataclass` and the
+  decorator line `@dataclass` above a class of typed fields
+  (`name: str`, `price_cents: int`) make Python write `__init__` (and a
+  readable print, `Tea(name='Sencha', price_cents=1250)`) for you; pyright
+  then catches a wrong type, e.g. `Tea("Sencha", "12.50")`. (`@dataclass` is
+  the only decorator covered.) `.replace(old, new)` gives back the text with
+  every `old` changed to `new`; other text, like `{{unsubscribe_url}}`, is
+  left as it is. The type label `str | None` means "a `str` or `None`";
+  check it with `if x is None:`, after which pyright knows `x` is a `str`.
+  Used in `subscribers.py` (`Subscriber`) and `issue.py` (`Issue`).
+
 ### Not covered yet — do NOT use without teaching first
 
 Reading errors/tracebacks in
 depth and `try`/`except` (13.10), the TDG loop and pytest features beyond plain
 `test_` functions with `assert` (13.11), and anything
-beyond the chapter: classes,
-dataclasses, f-strings, `with`, exceptions we raise ourselves, decorators,
-generators, async, third-party libraries.
+beyond the chapter: inheritance and other class features beyond the
+ones above, f-strings, `with`, exceptions we raise ourselves, decorators
+other than `@dataclass`, generators, async, third-party libraries.
 
 > **Rule:** if a task needs a concept that is not in the covered list, the
 > agent must **stop and teach it first** (short explanation + tiny example,

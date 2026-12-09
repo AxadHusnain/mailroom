@@ -23,7 +23,7 @@ from datetime import date
 # (Their tests live in test_subscribers.py and test_newsletter.py: uv run pytest)
 from mailroom.subscribers import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
 from mailroom.subscribers import count_joined_since, next_send
-from mailroom.issue import read_issue
+from mailroom.issue import Issue, read_issue
 from mailroom.checks import check_issue
 
 GROUPS: list[str] = ["daily-drinkers", "gift-buyers", "tea-curious"]
@@ -85,8 +85,8 @@ def main() -> None:
         else:
             # check: needs a file name too, so sys.argv must have 3 words.
             if len(sys.argv) >= 3 and sys.argv[1] == "check":
-                issue_text: str = read_issue(sys.argv[2])
-                problems: list[str] = check_issue(issue_text)
+                issue: Issue = read_issue(sys.argv[2])
+                problems: list[str] = check_issue(issue)
                 if len(problems) == 0:
                     print("OK")
                     sys.exit(0)  # exit code 0: everything was fine

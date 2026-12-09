@@ -107,6 +107,13 @@ Only use these. Code an agent writes must stay inside this list.
   `checks.py` was split in two: the functions moved unchanged to
   `subscribers.py`, and its six checks became the six tests in
   `test_subscribers.py`. A test file is named after the file it tests.
+- **Extra (taught between lessons): three string tools** —
+  `.startswith(x)` is `True` if the text begins with `x`;
+  `.removeprefix(x)` gives back the text with `x` cut off the front;
+  `.strip()` gives back the text without spaces at both ends (so a text of
+  only spaces becomes `""`). Used in `newsletter.py`:
+  `check_subject(issue_text)` returns a `list[str]` of problems (empty when
+  the subject is fine), tested in `test_newsletter.py`.
 
 ### Not covered yet — do NOT use without teaching first
 
@@ -148,6 +155,9 @@ said it.
 - Every function has type labels on parameters and return value; the project
   must pass `uv run pyright` (strict) with 0 errors.
 - Check function results with `assert` and a message.
+- **The learner decides the test cases and their expected answers.** Never
+  change an expected answer to make a test pass. If an answer looks wrong,
+  stop and tell the learner; they decide.
 - Money in whole cents (`int`), never `float`.
 - **Never read today's date inside the logic. Pass the run date in.**
   Functions take a `run_date: date` parameter; only the command line

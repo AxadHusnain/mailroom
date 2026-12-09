@@ -10,15 +10,15 @@
 #
 # --run-date is optional. When it is missing we use today's date.
 # This file (the command line) is the ONLY place allowed to read today's date;
-# the logic in checks.py always gets the run date passed in.
+# the logic in subscribers.py always gets the run date passed in.
 
 import sys
 from datetime import date
 
-# Borrow the functions from our own file checks.py (no ".py" in the name).
-# checks.py keeps its tests behind the front door, so they do not run here.
-from checks import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
-from checks import count_joined_since, next_send
+# Borrow the functions from our own file subscribers.py (no ".py" in the name).
+# (Its tests live in test_subscribers.py and run with: uv run pytest)
+from subscribers import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
+from subscribers import count_joined_since, next_send
 
 GROUPS: list[str] = ["daily-drinkers", "gift-buyers", "tea-curious"]
 USAGE: list[str] = [

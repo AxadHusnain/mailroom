@@ -22,7 +22,7 @@ know about **mailroom**. Keep it up to date as the learner progresses.
 | Package/project manager | **uv** |
 | Runner | `uv run python main.py` |
 | Type checker | **Pyright, strict mode** — `uv run pyright` (config in `pyproject.toml`) |
-| Tests | Plain `assert` statements for now (pytest is **not** taught yet) |
+| Tests | **pytest** — `uv run pytest` (dev dependency); one `test_...` function per behavior, plain `assert` with a message |
 | Linter | None yet (ruff comes in Lab 13) |
 | Version control | Git + GitHub |
 
@@ -63,7 +63,7 @@ Only use these. Code an agent writes must stay inside this list.
   `...` as a placeholder body for a function not written yet;
   `type(x) == str` to check a value's type; tests-first: write the asserts,
   see them fail (red), implement, see them pass (green). Practice file:
-  `checks.py` (reads `data/subscribers.csv`).
+  `subscribers.py` (reads `data/subscribers.csv`; first written as `checks.py`).
 - **Extra (taught between lessons): command-line arguments** — `import sys`
   (whole-module import, used as `sys.something`); `sys.argv` is a
   `list[str]` of the command's words, where `sys.argv[0]` is the file name and
@@ -75,15 +75,16 @@ Only use these. Code an agent writes must stay inside this list.
   hidden `__name__`: it is `"__main__"` when the file is run directly, and the
   file's own name (e.g. `"front_door"`) when another file imports it. Code
   under `if __name__ == "__main__":` runs only through the front door; code
-  outside it runs either way. `checks.py` (tests) and `mailroom.py` (command)
-  keep their top-level code behind the front door.
+  outside it runs either way. `mailroom.py` (command) keeps its top-level code
+  behind the front door. (The old `checks.py` did too, before its checks
+  became pytest tests.)
 - **Extra (taught between lessons): importing our own files** — a `.py` file
   in the same folder can be imported by its name without `.py`:
   `import tools` → `tools.double(3)`, or `from tools import double` →
   `double(3)`. The import runs the whole file once, top to bottom, at the
   `import` line (front-door code is skipped); a second import of the same file
   does not run it again. `mailroom.py` does
-  `from checks import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers`.
+  `from subscribers import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers`.
 - **13.9 Dates** — `from datetime import date, timedelta`;
   `date.fromisoformat("2026-11-20")` turns ISO text into a `date` (bad text
   raises `ValueError`); `.isoformat()` turns it back into text;
@@ -92,15 +93,26 @@ Only use these. Code an agent writes must stay inside this list.
   handled for you); comparing dates with `<`, `<=`, `>=`, `==`;
   `.weekday()` (Monday is `0`, Sunday is `6`); stepping forward with a
   `while` loop until a weekday matches; `date.today()` reads the clock, so it
-  is **not pure** — only the command line may call it. In `checks.py`:
+  is **not pure** — only the command line may call it. In `subscribers.py`:
   `count_joined_since(text, run_date, days)` and `next_send(run_date)`
   (first Monday of the next month). In `mailroom.py`: `option_value(args, name)`
   and `read_run_date(args)`.
+- **Extra (taught early, ahead of 13.11): pytest** — the checks are now
+  **tests**. `uv add --dev pytest` adds it; `uv run pytest` finds files named
+  `test_*.py` and runs every function named `test_...` in them. Each test
+  checks **one behavior** and is named for it (e.g.
+  `test_next_send_rolls_over_to_january`); test functions return nothing, so
+  they are typed `-> None`. A false `assert` fails only that test; the others
+  still run. No front door or "All checks passed!" print is needed.
+  `checks.py` was split in two: the functions moved unchanged to
+  `subscribers.py`, and its six checks became the six tests in
+  `test_subscribers.py`. A test file is named after the file it tests.
 
 ### Not covered yet — do NOT use without teaching first
 
 Reading errors/tracebacks in
-depth and `try`/`except` (13.10), pytest / TDG loop (13.11), and anything
+depth and `try`/`except` (13.10), the TDG loop and pytest features beyond plain
+`test_` functions with `assert` (13.11), and anything
 beyond the chapter: classes, packages,
 dataclasses, f-strings, `with`, exceptions we raise ourselves, decorators,
 generators, async, third-party libraries.
@@ -153,7 +165,7 @@ said it.
 
 ```
 uv run python main.py      # run
-uv run python checks.py    # subscriber tests (asserts)
+uv run pytest             # run all tests (add -v to see each test's name)
 uv run mailroom.py subscribers   # print total + each group
 uv run mailroom.py subscribers --since-days 30 [--run-date 2026-11-20]
 uv run mailroom.py next-send [--run-date 2026-11-20]   # first Monday of next month

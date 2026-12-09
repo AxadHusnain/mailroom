@@ -1,5 +1,5 @@
-# checks.py: read the subscribers file and check what is inside.
-# Tests are at the bottom. Run it with:  uv run python checks.py
+# subscribers.py: read the subscribers file and answer questions about it.
+# The tests for these functions are in test_subscribers.py (uv run pytest).
 #
 # Each row of the file looks like this (columns counted from 0):
 #   first_name,last_name,email,group,joined_on,consent
@@ -72,38 +72,3 @@ def next_send(run_date: date) -> date:
     while day.weekday() != 0:
         day = day + timedelta(days=1)
     return day
-
-
-# ---------- tests ----------
-# The front door: these tests run only when this file is run directly
-# (uv run python checks.py), not when another file imports it.
-
-if __name__ == "__main__":
-    text: str = read_subscribers(SUBSCRIBERS_FILE)
-
-    # Behavior 1: reading the file gives back a string
-    assert type(text) == str, "read_subscribers should return a str"
-
-    # Behavior 2: there are 24 emails in total
-    total_emails: int = count_emails(text)
-    assert total_emails == 24, "expected 24 emails, got " + str(total_emails)
-
-    # Behavior 3: the daily-drinkers group has 8 rows
-    daily_drinkers: int = count_group(text, "daily-drinkers")
-    assert daily_drinkers == 8, "expected 8 daily-drinkers, got " + str(daily_drinkers)
-
-    # Behavior 4: with the run date 2026-11-20, 7 subscribers joined in the
-    # last 30 days (someone who joined on 2026-10-21 counts)
-    recent: int = count_joined_since(text, date(2026, 11, 20), 30)
-    assert recent == 7, "expected 7 joined in 30 days, got " + str(recent)
-
-    # Behavior 5: after 2026-11-20 the next send is the first Monday of December
-    send1: date = next_send(date(2026, 11, 20))
-    assert send1 == date(2026, 12, 7), "expected 2026-12-07, got " + str(send1)
-
-    # Behavior 6: after 2026-12-07 the next send is the first Monday of January
-    # (the month AND the year change)
-    send2: date = next_send(date(2026, 12, 7))
-    assert send2 == date(2027, 1, 4), "expected 2027-01-04, got " + str(send2)
-
-    print("All checks passed!")

@@ -27,6 +27,16 @@ def test_check_subject_rejects_51_characters() -> None:
     assert problems == ["subject is too long"], "expected too long, got " + str(problems)
 
 
+def test_check_subject_counts_an_emoji_by_its_pieces() -> None:
+    # "👍🏽" is 2 pieces (thumbs up + skin tone), so this subject LOOKS like
+    # 50 characters but len() counts 51. The learner chose: count pieces,
+    # so it is too long.
+    # "Your Steep Club box ships on Monday with new tea" is 48 characters.
+    text: str = "Subject: 👍🏽 Your Steep Club box ships on Monday with new tea\nPreview: Hi."
+    problems: list[str] = check_subject(text)
+    assert problems == ["subject is too long"], "expected too long, got " + str(problems)
+
+
 def test_check_subject_rejects_an_empty_subject() -> None:
     text: str = "Subject:\nPreview: Hi."
     problems: list[str] = check_subject(text)

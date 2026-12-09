@@ -30,8 +30,8 @@ Layout: one package, `src/mailroom/`, with **one module per job**:
 
 | Module | Its job |
 |---|---|
-| `subscribers.py` | the subscribers file and its dates (`count_joined_since`, `next_send`) |
-| `issue.py` | reading a newsletter issue file (`read_issue`) |
+| `subscribers.py` | `Subscriber`, the subscribers file and its dates (`read_subscribers`, `count_joined_since`, `next_send`) |
+| `issue.py` | `Issue`, reading a newsletter issue file (`read_issue`, `personalize`) |
 | `checks.py` | checking an issue against `docs/email-rules.md` |
 | `commands.py` | the command line (`uv run mailroom ...`) |
 
@@ -42,6 +42,10 @@ level. Modules import each other as `from mailroom.<module> import ...`.
   job gets a new module (and a line in the table above).
 - **Only the commands module prints.** `subscribers.py`, `issue.py` and
   `checks.py` return values; `commands.py` turns them into output.
+- **Pass `Subscriber` and `Issue` objects around, never raw rows or raw
+  text.** Only `read_subscribers` and `issue_from_text` / `read_issue` touch
+  the raw file text; every other function takes a `list[Subscriber]` or an
+  `Issue`.
 
 ## Progress: concepts covered (up to lesson 13.9)
 
@@ -157,8 +161,10 @@ Only use these. Code an agent writes must stay inside this list.
   left as it is. The type label `str | None` means "a `str` or `None`";
   check it with `if x is None:`, after which pyright knows `x` is a `str`.
   Used in `issue.py`: `Issue` is a `@dataclass` (subject, preview, body,
-  links) with a `personalize(first_name)` method. A `Subscriber` dataclass in
-  `subscribers.py` is planned but not written yet.
+  links) with a `personalize(first_name)` method, built by
+  `issue_from_text(text)` / `read_issue(path)`. In `subscribers.py`:
+  `Subscriber` is a `@dataclass` with one field per column (`joined_on` is a
+  `date`), and `read_subscribers(path)` gives back a `list[Subscriber]`.
 
 ### Not covered yet — do NOT use without teaching first
 

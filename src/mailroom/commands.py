@@ -21,7 +21,7 @@ from datetime import date
 
 # Borrow the functions from the other modules of our mailroom package.
 # (Their tests live in test_subscribers.py and test_newsletter.py: uv run pytest)
-from mailroom.subscribers import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
+from mailroom.subscribers import SUBSCRIBERS_FILE, Subscriber, count_emails, count_group, read_subscribers
 from mailroom.subscribers import count_joined_since, next_send
 from mailroom.issue import Issue, read_issue
 from mailroom.checks import check_issue
@@ -67,17 +67,17 @@ def main() -> None:
     # Check the length first: if no command was typed, sys.argv[1] would
     # raise IndexError. `and` stops early, so [1] is only read when it exists.
     if len(sys.argv) >= 2 and sys.argv[1] == "subscribers":
-        text: str = read_subscribers(SUBSCRIBERS_FILE)
+        subscribers: list[Subscriber] = read_subscribers(SUBSCRIBERS_FILE)
         since_text: str = option_value(sys.argv, "--since-days")
         if since_text != "":
             days: int = int(since_text)
             run_date: date = read_run_date(sys.argv)
-            recent: int = count_joined_since(text, run_date, days)
+            recent: int = count_joined_since(subscribers, run_date, days)
             print("Joined in the last " + str(days) + " days (up to " + run_date.isoformat() + "): " + str(recent))
         else:
-            print("Total: " + str(count_emails(text)))
+            print("Total: " + str(count_emails(subscribers)))
             for group in GROUPS:
-                print(group + ": " + str(count_group(text, group)))
+                print(group + ": " + str(count_group(subscribers, group)))
     else:
         if len(sys.argv) >= 2 and sys.argv[1] == "next-send":
             send_day: date = next_send(read_run_date(sys.argv))

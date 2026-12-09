@@ -8,32 +8,41 @@
 
 from datetime import date
 
-from mailroom.subscribers import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
-from mailroom.subscribers import count_joined_since, next_send
+from mailroom.subscribers import SUBSCRIBERS_FILE, Subscriber, count_emails, count_group
+from mailroom.subscribers import count_joined_since, next_send, read_subscribers
 
 
-def test_read_subscribers_returns_text() -> None:
-    text: str = read_subscribers(SUBSCRIBERS_FILE)
-    assert type(text) == str, "read_subscribers should return a str"
+def test_read_subscribers_gives_24_subscribers() -> None:
+    subscribers: list[Subscriber] = read_subscribers(SUBSCRIBERS_FILE)
+    assert len(subscribers) == 24, "expected 24 subscribers, got " + str(len(subscribers))
+
+
+def test_read_subscribers_first_row_is_ayesha() -> None:
+    # The first row after the header, each column in the right field.
+    first: Subscriber = read_subscribers(SUBSCRIBERS_FILE)[0]
+    assert first.first_name == "Ayesha", "expected Ayesha, got " + first.first_name
+    assert first.last_name == "Khan", "expected Khan, got " + first.last_name
+    assert first.group == "tea-curious", "expected tea-curious, got " + first.group
+    assert first.joined_on == date(2026, 9, 14), "expected 2026-09-14, got " + str(first.joined_on)
 
 
 def test_count_emails_counts_every_subscriber() -> None:
-    text: str = read_subscribers(SUBSCRIBERS_FILE)
-    total_emails: int = count_emails(text)
+    subscribers: list[Subscriber] = read_subscribers(SUBSCRIBERS_FILE)
+    total_emails: int = count_emails(subscribers)
     assert total_emails == 24, "expected 24 emails, got " + str(total_emails)
 
 
 def test_count_group_counts_only_that_group() -> None:
-    text: str = read_subscribers(SUBSCRIBERS_FILE)
-    daily_drinkers: int = count_group(text, "daily-drinkers")
+    subscribers: list[Subscriber] = read_subscribers(SUBSCRIBERS_FILE)
+    daily_drinkers: int = count_group(subscribers, "daily-drinkers")
     assert daily_drinkers == 8, "expected 8 daily-drinkers, got " + str(daily_drinkers)
 
 
 def test_count_joined_since_includes_the_cutoff_day() -> None:
     # With the run date 2026-11-20, 7 subscribers joined in the last 30 days
     # (someone who joined on the cutoff day, 2026-10-21, counts).
-    text: str = read_subscribers(SUBSCRIBERS_FILE)
-    recent: int = count_joined_since(text, date(2026, 11, 20), 30)
+    subscribers: list[Subscriber] = read_subscribers(SUBSCRIBERS_FILE)
+    recent: int = count_joined_since(subscribers, date(2026, 11, 20), 30)
     assert recent == 7, "expected 7 joined in 30 days, got " + str(recent)
 
 

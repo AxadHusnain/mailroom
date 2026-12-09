@@ -6,42 +6,66 @@
 #   first_name,last_name,email,group,joined_on,consent
 #        0         1       2     3       4        5
 
+from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
 
 SUBSCRIBERS_FILE: str = "data/subscribers.csv"
 
 
+@dataclass
+class Subscriber:
+    """One row of the subscribers file, one field per column."""
+
+    first_name: str
+    last_name: str
+    email: str
+    group: str
+    joined_on: date  # turned from text into a date once, when the file is read
+    consent: str
+
+
 # ---------- functions ----------
 
 
-def read_subscribers(path: str) -> str:
-    """Read the whole file at `path` and give it back as one piece of text."""
-    return Path(path).read_text()
+def read_subscribers(path: str) -> list[Subscriber]:
+    """Read the file at `path` and give back one Subscriber per row.
+
+    A bad date in the file raises ValueError here, while reading.
+    """
+    subscribers: list[Subscriber] = []
+    lines: list[str] = Path(path).read_text().splitlines()
+    # Start at 1: line 0 is the header row.
+    i: int = 1
+    while i < len(lines):
+        row: list[str] = lines[i].split(",")
+        subscriber: Subscriber = Subscriber(
+            row[0], row[1], row[2], row[3], date.fromisoformat(row[4]), row[5]
+        )
+        subscribers = subscribers + [subscriber]
+        i += 1
+    return subscribers
 
 
-def count_emails(text: str) -> int:
-    """Count how many subscriber emails are in the file text (header not counted)."""
+def count_emails(subscribers: list[Subscriber]) -> int:
+    """Count how many subscribers have an email (empty emails not counted)."""
     count: int = 0
-    for line in text.splitlines():
-        email: str = line.split(",")[2]
-        # skip the header row (its column is named "email") and empty emails
-        if email != "email" and email != "":
+    for subscriber in subscribers:
+        if subscriber.email != "":
             count += 1
     return count
 
 
-def count_group(text: str, group: str) -> int:
-    """Count how many subscriber rows belong to `group`, e.g. "daily-drinkers"."""
+def count_group(subscribers: list[Subscriber], group: str) -> int:
+    """Count how many subscribers belong to `group`, e.g. "daily-drinkers"."""
     count: int = 0
-    for line in text.splitlines():
-        row_group: str = line.split(",")[3]
-        if row_group == group:
+    for subscriber in subscribers:
+        if subscriber.group == group:
             count += 1
     return count
 
 
-def count_joined_since(text: str, run_date: date, days: int) -> int:
+def count_joined_since(subscribers: list[Subscriber], run_date: date, days: int) -> int:
     """Count subscribers who joined in the `days` days up to `run_date`.
 
     The run date is passed in (never read from the clock here), so the
@@ -49,14 +73,10 @@ def count_joined_since(text: str, run_date: date, days: int) -> int:
     """
     cutoff: date = run_date - timedelta(days=days)
     count: int = 0
-    for line in text.splitlines():
-        joined_text: str = line.split(",")[4]
-        # skip the header row (its column is named "joined_on")
-        if joined_text != "joined_on":
-            joined: date = date.fromisoformat(joined_text)
-            # inside the window: on or after the cutoff, and not after the run date
-            if joined >= cutoff and joined <= run_date:
-                count += 1
+    for subscriber in subscribers:
+        # inside the window: on or after the cutoff, and not after the run date
+        if subscriber.joined_on >= cutoff and subscriber.joined_on <= run_date:
+            count += 1
     return count
 
 

@@ -156,7 +156,8 @@ Only use these. Code an agent writes must stay inside this list.
   every `old` changed to `new`; other text, like `{{unsubscribe_url}}`, is
   left as it is. The type label `str | None` means "a `str` or `None`";
   check it with `if x is None:`, after which pyright knows `x` is a `str`.
-  Used in `subscribers.py` (`Subscriber`) and `issue.py` (`Issue`).
+  Used in `issue.py` (`Issue`). A `Subscriber` dataclass in
+  `subscribers.py` is planned but not written yet.
 
 ### Not covered yet — do NOT use without teaching first
 

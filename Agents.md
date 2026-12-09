@@ -142,6 +142,10 @@ said it.
   (`mailroom.py`, `read_run_date`) may call `date.today()`, and only as the
   fallback when `--run-date` is not given. This keeps the logic pure and the
   checks the same every day.
+- **When something breaks, show the full error first.** Paste the complete
+  error (the whole traceback), exactly as printed, before changing any code
+  or data. Then explain it and propose a fix, and wait for the learner's
+  go-ahead.
 - Small commits with clear messages; push to GitHub when a step works.
 - After each lesson, update **Progress** above.
 

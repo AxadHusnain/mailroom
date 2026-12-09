@@ -3,10 +3,12 @@
 #   uv run mailroom.py subscribers
 #   uv run mailroom.py subscribers --since-days 30 --run-date 2026-11-20
 #   uv run mailroom.py next-send --run-date 2026-11-20
+#   uv run mailroom.py check issues/issue-01.md
 #
 # sys.argv is the list of words from the command line:
 #   sys.argv[0] is the file name   -> "mailroom.py"
-#   sys.argv[1] is the command     -> "subscribers" or "next-send"
+#   sys.argv[1] is the command     -> "subscribers", "next-send" or "check"
+#   sys.argv[2] is the issue file  -> only for "check"
 #
 # --run-date is optional. When it is missing we use today's date.
 # This file (the command line) is the ONLY place allowed to read today's date;
@@ -14,17 +16,20 @@
 
 import sys
 from datetime import date
+from pathlib import Path
 
 # Borrow the functions from our own file subscribers.py (no ".py" in the name).
 # (Its tests live in test_subscribers.py and run with: uv run pytest)
 from subscribers import SUBSCRIBERS_FILE, count_emails, count_group, read_subscribers
 from subscribers import count_joined_since, next_send
+from newsletter import check_issue
 
 GROUPS: list[str] = ["daily-drinkers", "gift-buyers", "tea-curious"]
 USAGE: list[str] = [
     "Usage:",
     "  uv run mailroom.py subscribers [--since-days N] [--run-date YYYY-MM-DD]",
     "  uv run mailroom.py next-send [--run-date YYYY-MM-DD]",
+    "  uv run mailroom.py check <issue file>",
 ]
 
 
@@ -76,5 +81,16 @@ if __name__ == "__main__":
             send_day: date = next_send(read_run_date(sys.argv))
             print("Next send: " + send_day.isoformat())
         else:
-            for usage_line in USAGE:
-                print(usage_line)
+            # check: needs a file name too, so sys.argv must have 3 words.
+            if len(sys.argv) >= 3 and sys.argv[1] == "check":
+                issue_text: str = Path(sys.argv[2]).read_text()
+                problems: list[str] = check_issue(issue_text)
+                if len(problems) == 0:
+                    print("OK")
+                    sys.exit(0)  # exit code 0: everything was fine
+                for problem in problems:
+                    print(problem)
+                sys.exit(1)  # exit code 1: the issue has problems
+            else:
+                for usage_line in USAGE:
+                    print(usage_line)

@@ -114,6 +114,13 @@ Only use these. Code an agent writes must stay inside this list.
   only spaces becomes `""`). Used in `newsletter.py`:
   `check_subject(issue_text)` returns a `list[str]` of problems (empty when
   the subject is fine), tested in `test_newsletter.py`.
+- **Extra (taught between lessons): negative positions** — a list can be
+  counted from the back: `items[-1]` is the last item, `items[-2]` the one
+  before it, whatever the list's length (`days[0] == days[-4]` for a 4-item
+  list). Going past the start (`days[-5]` on 4 items) raises `IndexError`, so
+  check `len(items) >= 2` before reading `items[-2]`. Used in
+  `newsletter.py`: `check_footer` checks that the footer is the last two
+  lines (`"footer is not last"` otherwise).
 
 ### Not covered yet — do NOT use without teaching first
 
